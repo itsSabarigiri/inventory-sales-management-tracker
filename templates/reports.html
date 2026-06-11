@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Inventory Tracker{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-graph-up"></i> Reports & Analytics</h2>
+
+<!-- Revenue Summary -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5>Total Revenue</h5>
+                <h2>₹{{ total_revenue }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5>Total Sales</h5>
+                <h2>{{ total_sales_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5>Average Sale</h5>
+                <h2>₹{{ average_sale }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Daily Sales Report -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="bi bi-calendar"></i> Daily Sales Report (Last 7 Days)</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in daily_sales %}
+                <tr>
+                    <td>{{ sale.sale_date.strftime('%d %b %Y') }}</td>
+                    <td>{{ sale.product.product_name }}</td>
+                    <td>{{ sale.quantity_sold }}</td>
+                    <td>₹{{ sale.total_amount }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center">No sales in the last 7 days.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Monthly Sales Report -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="bi bi-calendar3"></i> Monthly Sales Report (Last 12 Months)</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Total Sales</th>
+                    <th>Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for month in monthly_sales %}
+                <tr>
+                    <td>{{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][month[1]-1] }} {{ month[0] }}</td>
+                    <td>-</td>
+                    <td>₹{{ month[2] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="text-center">No monthly data available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Top Selling Products -->
+<div class="card">
+    <div class="card-header">
+        <h5><i class="bi bi-trophy"></i> Top 5 Selling Products</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Total Sold</th>
+                    <th>Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in top_products %}
+                <tr>
+                    <td>{{ product[0] }}</td>
+                    <td>{{ product[1] }}</td>
+                    <td>₹{{ product[2] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="text-center">No sales data yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Sales - Inventory Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-cart"></i> Sales Management</h2>
+    <a href="{{ url_for('record_sale') }}" class="btn btn-success">
+        <i class="bi bi-plus"></i> Record New Sale
+    </a>
+</div>
+
+<!-- Record Sale Form -->
+{% if products %}
+<div class="card mb-4">
+    <div class="card-header bg-success text-white">
+        <h5><i class="bi bi-cart-plus"></i> Record New Sale</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('record_sale') }}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="product_id" class="form-label">Select Product</label>
+                    <select class="form-select" id="product_id" name="product_id" required onchange="updatePrice()">
+                        <option value="">Choose a product...</option>
+                        {% for product in products %}
+                        <option value="{{ product.id }}" data-price="{{ product.price }}" 
+                                data-stock="{{ product.quantity_in_stock }}">
+                            {{ product.product_name }} (₹{{ product.price }}) - Stock: {{ product.quantity_in_stock }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="quantity_sold" class="form-label">Quantity Sold</label>
+                    <input type="number" class="form-control" id="quantity_sold" name="quantity_sold" 
+                           min="1" value="1" required onchange="calculateTotal()">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="total_amount" class="form-label">Total Amount (₹)</label>
+                    <input type="number" class="form-control" id="total_amount" name="total_amount" 
+                           step="0.01" readonly>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check"></i> Record Sale
+            </button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- Sales History -->
+<div class="card">
+    <div class="card-header">
+        <h5><i class="bi bi-history"></i> Sales History</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Staff</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in sales %}
+                <tr>
+                    <td>{{ sale.id }}</td>
+                    <td>{{ sale.product.product_name }}</td>
+                    <td>{{ sale.quantity_sold }}</td>
+                    <td>₹{{ sale.total_amount }}</td>
+                    <td>{{ sale.sale_date.strftime('%d %b %Y, %H:%M') }}</td>
+                    <td>{{ sale.creator.username }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center">No sales recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Auto-calculate total amount when product or quantity changes
+function updatePrice() {
+    const select = document.getElementById('product_id');
+    const option = select.options[select.selectedIndex];
+    const price = parseFloat(option.getAttribute('data-price')) || 0;
+    const quantity = parseInt(document.getElementById('quantity_sold').value) || 0;
+    const total = price * quantity;
+    document.getElementById('total_amount').value = total.toFixed(2);
+}
+
+function calculateTotal() {
+    updatePrice();
+}
+</script>
+{% endblock %}

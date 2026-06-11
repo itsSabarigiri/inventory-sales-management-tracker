@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Inventory Tracker{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard</h2>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-tag"></i> Total Products</h5>
+                <h2 class="mb-0">{{ total_products }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-boxes"></i> Total Inventory</h5>
+                <h2 class="mb-0">{{ total_inventory }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-cart"></i> Total Sales</h5>
+                <h2 class="mb-0">{{ total_sales }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-currency-dollar"></i> Total Revenue</h5>
+                <h2 class="mb-0">₹{{ total_revenue }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Low Stock Alert -->
+{% if low_stock_products %}
+<div class="alert alert-danger">
+    <h5><i class="bi bi-exclamation-triangle"></i> Low Stock Alert!</h5>
+    <p>The following products have low stock:</p>
+    <ul>
+        {% for product in low_stock_products %}
+            <li><strong>{{ product.product_name }}</strong> - Only {{ product.quantity_in_stock }} left (Threshold: {{ product.low_stock_threshold }})</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<!-- Recent Sales -->
+<div class="card">
+    <div class="card-header">
+        <h5><i class="bi bi-clock-history"></i> Recent Sales</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in recent_sales %}
+                <tr>
+                    <td>{{ sale.product.product_name }}</td>
+                    <td>{{ sale.quantity_sold }}</td>
+                    <td>₹{{ sale.total_amount }}</td>
+                    <td>{{ sale.sale_date.strftime('%d %b %Y, %H:%M') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
